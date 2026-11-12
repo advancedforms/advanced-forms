@@ -240,6 +240,11 @@ class AF_Core_Forms_Rendering {
 		$acf_form_data = apply_filters( 'af/form/acf_data/id=' . $form['post_id'], $acf_form_data, $form, $args );
 		$acf_form_data = apply_filters( 'af/form/acf_data/key=' . $form['key'], $acf_form_data, $form, $args );
 
+		// ACF 6.8.11+ signs basic uploader nonces with this ID. An empty ID never verifies, so file uploads would be dropped.
+		if ( empty( $acf_form_data['post_id'] ) && function_exists( 'acf_set_upload_render_ids' ) ) {
+			$acf_form_data['post_id'] = 'af_form_' . $form['key'];
+		}
+
 		acf_form_data( $acf_form_data );
 
 		// Hidden fields to identify form

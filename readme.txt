@@ -68,6 +68,10 @@ Yes. Versions 5.6 or lower of ACF are not supported.
 
 == Changelog ==
 
+= 1.9.3.9 =
+
+* Fixed file uploads being dropped on ACF 6.8.11.
+
 = 1.9.3.8 =
 
 * Security: Fixed a missing authorization check on the form import handler. An unauthenticated request to `admin-post.php` could overwrite an existing form (identified by its publicly visible form key) and inject stored cross-site scripting via the form description — potentially leading to site takeover. The import handler now requires the `edit_pages` capability and a valid nonce, and rejects malformed uploads. Thanks to Jakub Herman / Patchstack for the responsible disclosure.

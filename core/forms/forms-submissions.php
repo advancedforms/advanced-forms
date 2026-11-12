@@ -255,6 +255,11 @@ class AF_Core_Forms_Submissions {
 		 *
 		 */
 		if ( isset( $_FILES['acf'] ) ) {
+			// ACF 6.8.11+ verifies basic uploader nonces against the ID the form was rendered with (see render_fields()).
+			if ( function_exists( 'acf_set_upload_render_ids' ) && isset( $_POST['_acf_post_id'] ) && is_scalar( $_POST['_acf_post_id'] ) ) {
+				acf_set_upload_render_ids( array( sanitize_text_field( wp_unslash( $_POST['_acf_post_id'] ) ) ) );
+			}
+
 			$this->clear_upload_errors();
 			acf_upload_files();
 			$this->handle_upload_errors();
