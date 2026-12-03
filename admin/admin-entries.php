@@ -24,7 +24,38 @@ class AF_Admin_Entries {
 		
 		add_filter( 'af/form/settings_fields', array( $this, 'add_form_settings_fields' ), 10, 1 );
 		
+		add_filter( 'acf/load_value', array( $this, 'sanitize_entry_value' ), 10, 3 );
+		
 	}	
+	
+	
+	/**
+	 * Sanitise the values of an entry when the admin loads them.
+	 *
+	 * The stored value does not change until the entry is saved again. Only top-level fields are handled: ACF loads the
+	 * rows of a repeater through the parent, so the parent's af/field/sanitize decision covers them.
+	 *
+	 * @since x.x.x
+	 *
+	 */
+	function sanitize_entry_value( $value, $post_id, $field ) {
+		
+		if ( ! is_admin() || 'af_entry' !== get_post_type( $post_id ) ) {
+			return $value;
+		}
+		
+		// A sub-field's parent is a field key (local fields) or the ID of a field post (fields saved in the database).
+		// A clone field's sub-fields keep a group as parent, so they are found by the _clone reference.
+		$parent = isset( $field['parent'] ) ? $field['parent'] : 0;
+		if ( ! empty( $field['_clone'] ) || acf_is_field_key( $parent ) || ( $parent && 'acf-field' === get_post_type( $parent ) ) ) {
+			return $value;
+		}
+		
+		$form = af_get_form( get_post_meta( $post_id, 'entry_form', true ) );
+		
+		return _af_sanitize_submitted_value( $value, $field, $form );
+		
+	}
 	
 	
 	/**

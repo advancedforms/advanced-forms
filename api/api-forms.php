@@ -78,7 +78,7 @@ function af_save_field( $field_key_or_name, $object_id ) {
 	 * $field['_input'] should match the raw $_POST value.
 	 */
 	if ( $field ) {
-		$value = $field['_input'];
+		$value = _af_sanitize_submitted_value( $field['_input'], $field, AF()->submission['form'] );
 		acf_update_value( $value, $object_id, $field );
 		return true;
 	}
@@ -109,11 +109,59 @@ function af_save_all_fields( $object_id, $excluded_fields = array() ) {
 			continue;
 		}
 
-		$value = $field['_input'];
+		$value = _af_sanitize_submitted_value( $field['_input'], $field, AF()->submission['form'] );
 		acf_update_value( $value, $object_id, $field );
 	}
 
 	return true;
+}
+
+/**
+ * Sanitise a submitted value before it is stored.
+ *
+ * Runs wp_kses_post on every string in the value, as ACF does for acf_form().
+ * The af/field/sanitize filter turns it off for a field or a form.
+ *
+ * @since x.x.x
+ *
+ * @param mixed      $value The submitted value.
+ * @param array      $field The top-level field the value belongs to.
+ * @param array|bool $form  The form, or false if it no longer exists.
+ * @return mixed
+ */
+function _af_sanitize_submitted_value( $value, $field, $form ) {
+	/**
+	 * Filter whether a submitted value is sanitised before it is stored.
+	 *
+	 * @since x.x.x
+	 *
+	 * @param bool       $sanitize Whether to sanitise the value. Default true.
+	 * @param array      $field    The top-level field the value belongs to.
+	 * @param array|bool $form     The form, or false if it no longer exists.
+	 */
+	if ( ! (bool) apply_filters( 'af/field/sanitize', true, $field, $form ) ) {
+		return $value;
+	}
+
+	// ACF decodes Google Map JSON after this point, so decode it first.
+	if ( 'google_map' === $field['type'] && is_string( $value ) ) {
+		$decoded = json_decode( wp_unslash( $value ), true );
+		$value   = null !== $decoded ? $decoded : $value;
+	}
+
+	return map_deep( $value, function ( $item ) {
+		if ( ! is_string( $item ) ) {
+			return $item;
+		}
+
+		// Text with no markup keeps its original form, so a plain "&" is not stored as "&amp;".
+		$clean = wp_kses_post( $item );
+		if ( false === strpos( $item, '<' ) && $clean === wp_kses_normalize_entities( $item ) ) {
+			return $item;
+		}
+
+		return $clean;
+	} );
 }
 
 /**
