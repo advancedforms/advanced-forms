@@ -160,7 +160,20 @@ function _af_sanitize_submitted_value( $value, $field, $form ) {
 			return $item;
 		}
 
-		return $clean;
+		// Change a "<" or "&" that kses encoded back to the typed character, but only in text outside
+		// tags and only where no tag or character reference can start. Admin edit inputs then show the
+		// text as typed.
+		return preg_replace_callback(
+			'/(<(?:[^>"\']|"[^"]*"|\'[^\']*\')*>)|&lt;(?=[\s\d=]|$)|&amp;(?![A-Za-z0-9#])/',
+			function ( $match ) {
+				if ( isset( $match[1] ) && '' !== $match[1] ) {
+					return $match[1];
+				}
+
+				return '&lt;' === $match[0] ? '<' : '&';
+			},
+			$clean
+		);
 	} );
 }
 
