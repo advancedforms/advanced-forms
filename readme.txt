@@ -68,6 +68,10 @@ Yes. Versions 5.6 or lower of ACF are not supported.
 
 == Changelog ==
 
+= 1.9.3.10 =
+
+* Fixed form submissions failing on ACF 6.8.13.
+
 = 1.9.3.9 =
 
 * Fixed file uploads being dropped on ACF 6.8.11.

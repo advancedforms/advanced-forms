@@ -21,6 +21,66 @@ class AF_Core_Forms_Submissions {
 		add_action( 'init', array( $this, 'pre_form' ), 10, 0 );
 		add_action( 'acf/validate_save_post', array( $this, 'validate' ), 10, 0 );
 		add_filter( 'acf/upload_prefilter', array( $this, 'intercept_upload_errors' ), 1000, 3 );
+		add_filter( 'acf/form/skip_ajax_grant_check', array( $this, 'skip_acf_ajax_grant_check' ), 10, 2 );
+	}
+
+	/**
+	 * Let an AF form's AJAX validation request past ACF's form grant check (ACF 6.8.13+).
+	 *
+	 * AF forms carry no ACF form grant. A request with a valid AF form nonce skips the check,
+	 * and the posted ACF values are first limited to the form's own fields, as the grant would.
+	 *
+	 * @since x.x.x
+	 *
+	 * @param bool  $skip    Whether to skip ACF's check.
+	 * @param array $context Request context from ACF.
+	 * @return bool
+	 */
+	function skip_acf_ajax_grant_check( $skip, $context ) {
+		if ( $skip || empty( $_POST['af_form'] ) || ! is_scalar( $_POST['af_form'] ) ) {
+			return $skip;
+		}
+
+		$form = af_get_form( sanitize_text_field( wp_unslash( $_POST['af_form'] ) ) );
+		if ( ! $form || ! $this->is_form_nonce_valid( $form ) ) {
+			return $skip;
+		}
+
+		// A seamless clone posts its values under the clone's key, so use each field's root key.
+		$keys = array_filter( array_map( 'acf_get_field_root_key', af_get_form_fields( $form['key'] ) ) );
+
+		/**
+		 * Filter the field keys an AF form's AJAX validation request may post.
+		 *
+		 * @since x.x.x
+		 *
+		 * @param array $keys Top-level field keys of the form.
+		 * @param array $form The form.
+		 */
+		$keys = (array) apply_filters( 'af/form/validation_field_keys', $keys, $form );
+
+		$posted       = isset( $_POST['acf'] ) && is_array( $_POST['acf'] ) ? $_POST['acf'] : array();
+		$_POST['acf'] = array_intersect_key( $posted, array_flip( $keys ) );
+
+		return true;
+	}
+
+	/**
+	 * Check the posted form nonce, which binds the submission to the form and the args it was rendered with.
+	 *
+	 * @since x.x.x
+	 *
+	 * @param array $form The form.
+	 * @return bool
+	 */
+	private function is_form_nonce_valid( $form ) {
+		if ( ! isset( $_POST['af_form_args'], $_POST['af_form_nonce'] ) || ! is_scalar( $_POST['af_form_args'] ) || ! is_scalar( $_POST['af_form_nonce'] ) ) {
+			return false;
+		}
+
+		$hashed_args = hash( 'sha256', wp_unslash( $_POST['af_form_args'] ) );
+
+		return (bool) wp_verify_nonce( wp_unslash( $_POST['af_form_nonce'] ), sprintf( 'af_submission_%s_%s', $form['key'], $hashed_args ) );
 	}
 
 	function ajax_submission() {
@@ -298,10 +358,7 @@ class AF_Core_Forms_Submissions {
 		$args = json_decode( base64_decode( $encoded_args ), true );
 
 		// Verify nonce
-		$nonce = $_POST['af_form_nonce'];
-		$hashed_args = hash( 'sha256', $encoded_args );
-		$nonce_value = sprintf( 'af_submission_%s_%s', $form['key'], $hashed_args );
-		if ( ! wp_verify_nonce( $nonce, $nonce_value ) ) {
+		if ( ! $this->is_form_nonce_valid( $form ) ) {
 			wp_die( 'Your submission failed. Please reload the page and try again.' );
 			exit;
 		}
