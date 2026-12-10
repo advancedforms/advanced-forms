@@ -78,7 +78,8 @@ function af_save_field( $field_key_or_name, $object_id ) {
 	 * $field['_input'] should match the raw $_POST value.
 	 */
 	if ( $field ) {
-		$value = _af_sanitize_submitted_value( $field['_input'], $field, AF()->submission['form'] );
+		// The input is slashed like $_POST. Sanitise the unslashed value, then slash it again for acf_update_value().
+		$value = wp_slash( _af_sanitize_submitted_value( wp_unslash( $field['_input'] ), $field, AF()->submission['form'] ) );
 		acf_update_value( $value, $object_id, $field );
 		return true;
 	}
@@ -109,7 +110,8 @@ function af_save_all_fields( $object_id, $excluded_fields = array() ) {
 			continue;
 		}
 
-		$value = _af_sanitize_submitted_value( $field['_input'], $field, AF()->submission['form'] );
+		// The input is slashed like $_POST. Sanitise the unslashed value, then slash it again for acf_update_value().
+		$value = wp_slash( _af_sanitize_submitted_value( wp_unslash( $field['_input'] ), $field, AF()->submission['form'] ) );
 		acf_update_value( $value, $object_id, $field );
 	}
 
@@ -124,7 +126,7 @@ function af_save_all_fields( $object_id, $excluded_fields = array() ) {
  *
  * @since x.x.x
  *
- * @param mixed      $value The submitted value.
+ * @param mixed      $value The submitted value, unslashed.
  * @param array      $field The top-level field the value belongs to.
  * @param array|bool $form  The form, or false if it no longer exists.
  * @return mixed
@@ -145,7 +147,7 @@ function _af_sanitize_submitted_value( $value, $field, $form ) {
 
 	// ACF decodes Google Map JSON after this point, so decode it first.
 	if ( 'google_map' === $field['type'] && is_string( $value ) ) {
-		$decoded = json_decode( wp_unslash( $value ), true );
+		$decoded = json_decode( $value, true );
 		$value   = null !== $decoded ? $decoded : $value;
 	}
 
