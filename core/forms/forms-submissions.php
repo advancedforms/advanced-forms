@@ -27,8 +27,8 @@ class AF_Core_Forms_Submissions {
 	/**
 	 * Let an AF form's AJAX validation request past ACF's form grant check (ACF 6.8.13+).
 	 *
-	 * AF forms carry no ACF form grant. A request with a valid AF form nonce skips the check,
-	 * and the posted ACF values are first limited to the form's own fields, as the grant would.
+	 * AF forms carry no ACF form grant. A request with a valid AF form nonce skips the check.
+	 * AF first removes every posted ACF value that is not a field of the form, as the grant would.
 	 *
 	 * @since x.x.x
 	 *
@@ -66,7 +66,7 @@ class AF_Core_Forms_Submissions {
 	}
 
 	/**
-	 * Check the posted form nonce, which binds the submission to the form and the args it was rendered with.
+	 * Check the posted form nonce. The nonce binds the submission to the form and to the args that rendered it.
 	 *
 	 * @since x.x.x
 	 *
