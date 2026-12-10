@@ -35,7 +35,7 @@ class AF_Admin_Entries {
 	 * The stored value does not change until the entry is saved again. Only top-level fields are handled: ACF loads the
 	 * rows of a repeater through the parent, so the parent's af/field/sanitize decision covers them.
 	 *
-	 * @since x.x.x
+	 * @since 1.9.3.10
 	 *
 	 */
 	function sanitize_entry_value( $value, $post_id, $field ) {

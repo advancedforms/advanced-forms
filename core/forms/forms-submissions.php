@@ -30,7 +30,7 @@ class AF_Core_Forms_Submissions {
 	 * AF forms carry no ACF form grant. A request with a valid AF form nonce skips the check.
 	 * AF first removes every posted ACF value that is not a field of the form, as the grant would.
 	 *
-	 * @since x.x.x
+	 * @since 1.9.3.10
 	 *
 	 * @param bool  $skip    Whether to skip ACF's check.
 	 * @param array $context Request context from ACF.
@@ -52,7 +52,7 @@ class AF_Core_Forms_Submissions {
 		/**
 		 * Filter the field keys an AF form's AJAX validation request may post.
 		 *
-		 * @since x.x.x
+		 * @since 1.9.3.10
 		 *
 		 * @param array $keys Top-level field keys of the form.
 		 * @param array $form The form.
@@ -68,7 +68,7 @@ class AF_Core_Forms_Submissions {
 	/**
 	 * Check the posted form nonce. The nonce binds the submission to the form and to the args that rendered it.
 	 *
-	 * @since x.x.x
+	 * @since 1.9.3.10
 	 *
 	 * @param array $form The form.
 	 * @return bool

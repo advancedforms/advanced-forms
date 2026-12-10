@@ -1,9 +1,9 @@
 === Advanced Forms for ACF ===
 Contributors: philkurth, fabianlindfors
 Tags: acf, advanced custom fields, form, acf form, contact form
-Stable tag: 1.9.3.9
+Stable tag: 1.9.3.10
 Requires at least: 5.4.0
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -70,6 +70,7 @@ Yes. Versions 5.6 or lower of ACF are not supported.
 
 = 1.9.3.10 =
 
+* Security hardening for stored form data. Recommended update for all users.
 * Fixed form submissions failing on ACF 6.8.13.
 
 = 1.9.3.9 =

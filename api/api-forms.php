@@ -124,7 +124,7 @@ function af_save_all_fields( $object_id, $excluded_fields = array() ) {
  * Runs wp_kses_post on every string in the value, as ACF does for acf_form().
  * The af/field/sanitize filter turns it off for a field or a form.
  *
- * @since x.x.x
+ * @since 1.9.3.10
  *
  * @param mixed      $value The submitted value, unslashed.
  * @param array      $field The top-level field the value belongs to.
@@ -135,7 +135,7 @@ function _af_sanitize_submitted_value( $value, $field, $form ) {
 	/**
 	 * Filter whether a submitted value is sanitised before it is stored.
 	 *
-	 * @since x.x.x
+	 * @since 1.9.3.10
 	 *
 	 * @param bool       $sanitize Whether to sanitise the value. Default true.
 	 * @param array      $field    The top-level field the value belongs to.
